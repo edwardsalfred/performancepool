@@ -80,7 +80,10 @@
 <section class="hero" id="hero" data-frame-base="/assets/hero-frames/" data-frame-count="113" data-frame-pattern="frame_%03d.jpg">
   <div class="hero-pin">
     <canvas class="hero-canvas" aria-hidden="true"></canvas>
-    <img src="/assets/portfolio/pool-original.jpg" alt="" class="hero-photo" id="heroFallback">
+    <picture class="hero-photo" id="heroFallback">
+      <source media="(max-width: 720px)" srcset="/assets/hero-frames/frame_113.jpg">
+      <img src="/assets/hero-frames/frame_001.jpg" alt="">
+    </picture>
     <div class="hero-wash"></div>
     <svg class="hero-waveline" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"/></svg>
 
