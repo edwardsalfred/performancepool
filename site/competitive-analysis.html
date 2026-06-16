@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Performance Pool | Competitive Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f4f0;
+  --paper-2:#fffefa;
+  --ink:#1d1a16;
+  --ink-2:#3a3530;
+  --muted:#7a7268;
+  --hairline:#e3ddd1;
+  --terracotta:#c45d3e;
+  --terracotta-2:#a84d31;
+  --pool:#2e6ce6;
+  --navy:#0b1d54;
+  --aqua:#9cddf5;
+  --good:#3f7d3a;
+  --warn:#b88a2a;
+  --bad:#9a3a3a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{position:relative;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:64px 56px 96px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--terracotta);font-weight:600}
+h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;color:var(--ink)}
+h1{font-size:62px;line-height:1.02;margin:14px 0 18px}
+h2{font-size:38px;line-height:1.1;margin:0 0 18px}
+h3{font-size:24px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--ink-2)}
+a{color:var(--terracotta-2)}
+.cover{padding:56px 0 48px;border-bottom:1px solid var(--hairline);margin-bottom:48px;position:relative}
+.cover .badge{display:inline-block;border:1px solid var(--terracotta);color:var(--terracotta);padding:6px 14px;border-radius:999px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.cover .meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.cover .meta b{color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;font-family:'Instrument Serif',Georgia,serif;font-size:18px;margin-left:6px}
+.section{margin:48px 0}
+.section > .num{font-family:'Instrument Serif',Georgia,serif;font-size:80px;line-height:1;color:var(--hairline);display:block;margin-bottom:4px}
+.lead{font-size:18px;color:var(--ink-2);max-width:62ch}
+.card{background:var(--paper-2);border:1px solid var(--hairline);border-left:4px solid var(--terracotta);border-radius:8px;padding:24px 26px;margin:18px 0;box-shadow:0 1px 0 rgba(0,0,0,.02);transition:box-shadow .18s,transform .18s}
+.card:hover{box-shadow:0 8px 24px rgba(20,15,5,.06);transform:translateY(-1px)}
+.card .top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.card .url{font-size:13px}
+.card .url a{color:var(--terracotta);text-decoration:none;border-bottom:1px solid var(--terracotta);font-weight:600}
+.swatches{display:flex;gap:8px;margin:12px 0 14px}
+.swatch{width:36px;height:36px;border-radius:6px;border:1px solid var(--hairline);position:relative}
+.swatch::after{content:attr(data-hex);position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.swatch-row{margin-bottom:24px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.06em;background:rgba(196,93,62,.08);color:var(--terracotta-2);border:1px solid rgba(196,93,62,.22);padding:3px 10px;border-radius:999px;font-weight:500}
+.score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;margin-top:14px;font-size:13px}
+.score-grid .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--hairline)}
+.score-grid .row b{font-weight:600;color:var(--ink)}
+.total{display:inline-block;font-family:'Instrument Serif',serif;font-size:28px;color:var(--terracotta);font-weight:400}
+table.compare{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:13px}
+table.compare th,table.compare td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--hairline)}
+table.compare th{font-weight:600;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.1em}
+table.compare td.num{text-align:center;font-variant-numeric:tabular-nums}
+table.compare tr.client td{background:rgba(196,93,62,.06);font-weight:600;color:var(--ink)}
+table.compare tr.leader td{background:rgba(63,125,58,.06)}
+.callout{background:linear-gradient(180deg,rgba(196,93,62,.06),rgba(196,93,62,.02));border:1px solid rgba(196,93,62,.2);border-radius:10px;padding:22px 24px;margin:18px 0}
+.callout h3{color:var(--terracotta);font-size:20px;margin-bottom:8px}
+ol.patterns,ul.clean{padding-left:0;list-style:none;margin:14px 0}
+ol.patterns li,ul.clean li{padding:14px 0 14px 44px;border-bottom:1px solid var(--hairline);position:relative;font-size:15px;color:var(--ink-2)}
+ol.patterns{counter-reset:p}
+ol.patterns li{counter-increment:p}
+ol.patterns li::before{content:counter(p,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:'Instrument Serif',serif;font-size:22px;color:var(--terracotta);font-weight:400}
+ul.clean li::before{content:"";position:absolute;left:8px;top:24px;width:18px;height:1px;background:var(--terracotta)}
+.flow{position:relative;padding-left:18px;border-left:1.5px dashed var(--hairline);margin:24px 0}
+.flow .step{padding:4px 0 14px 18px;position:relative}
+.flow .step::before{content:"";position:absolute;left:-25px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--terracotta)}
+.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--hairline);font-size:12px;color:var(--muted);letter-spacing:.06em;text-align:center}
+.foot .credit{margin-top:12px}
+.foot .credit a{color:var(--terracotta);font-weight:600;border-bottom:1px solid var(--terracotta);text-decoration:none}
+.kicker{font-family:'Instrument Serif',serif;font-style:italic;color:var(--terracotta);font-size:18px;margin-top:4px}
+
+@media (max-width:680px){
+  .wrap{padding:40px 22px 64px}
+  h1{font-size:42px}
+  h2{font-size:30px}
+  .section .num{font-size:56px}
+  .score-grid{grid-template-columns:1fr}
+}
+
+@media print{
+  @page{size:A4;margin:18mm}
+  body{background:#fff;color:#000}
+  body::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .card,.callout{box-shadow:none;page-break-inside:avoid}
+  .section{page-break-inside:avoid}
+  h1,h2,h3{page-break-after:avoid}
+  a{color:#000;text-decoration:underline}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <span class="badge">Competitive Analysis</span>
+    <h1>How Performance Pool wins the Oxford market.</h1>
+    <p class="lead">A field study of the local rivals and the national benchmark for pool-service web design. Built so the rebuild is grounded in evidence, not opinion.</p>
+    <div class="meta">
+      <div>Prepared for <b>Performance Pool</b></div>
+      <div>Region <b>Oxford, MS</b></div>
+      <div>Date <b>June 2026</b></div>
+    </div>
+  </header>
+
+  <section class="section">
+    <span class="num">01</span>
+    <span class="eyebrow">Executive summary</span>
+    <h2>Performance Pool's current site scores 27 of 80. Local rivals are at 62.</h2>
+    <p class="lead">The brand has all the raw material to lead the four-county market: a strong wordmark, three usable in-house photos, and a clear service ladder. What it lacks is structure, proof, and a primary CTA. This report quantifies the gap and prescribes the rebuild.</p>
+
+    <div class="callout">
+      <h3>The one-line finding</h3>
+      <p style="margin:0">Pristine Pool and Premier Pool each compete on trust signals and design. Performance Pool currently competes on neither. Closing that gap requires three additions: a named owner block, a sticky tap-to-call header, and a maintenance-plan framing of the existing service list.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <span class="num">02</span>
+    <span class="eyebrow">Competitor profiles</span>
+    <h2>The five sites worth studying.</h2>
+    <p>Two are direct local rivals. Three are national pool-service sites used as the design benchmark. We score every site on eight criteria, ten points each.</p>
+
+    <article class="card">
+      <div class="top">
+        <h3>Pristine Pool Services</h3>
+        <span class="total">62 / 80</span>
+      </div>
+      <div class="url"><a href="https://www.pristinepoolsoxford.com/" target="_blank" rel="noopener">pristinepoolsoxford.com</a></div>
+      <div class="swatch-row swatches">
+        <div class="swatch" style="background:#1e4a8a" data-hex="#1E4A8A"></div>
+        <div class="swatch" style="background:#3a8dde" data-hex="#3A8DDE"></div>
+        <div class="swatch" style="background:#f3f6fb" data-hex="#F3F6FB"></div>
+      </div>
+      <p><b>Strengths:</b> BBB accreditation visible, named testimonial, family-owned positioning, complete page architecture (Residential / Commercial / Renovations / Portfolio / About / Blog).</p>
+      <p><b>Weaknesses:</b> Photography reads as stock-leaning. No founder face. No price anchor. The hero copy is geo-correct ("Oxford, MS and Surrounding Areas") but generic.</p>
+      <div class="score-grid">
+        <div class="row"><span>Search visibility</span><b>9</b></div>
+        <div class="row"><span>Review quality</span><b>8</b></div>
+        <div class="row"><span>Visual design</span><b>7</b></div>
+        <div class="row"><span>Mobile UX</span><b>8</b></div>
+        <div class="row"><span>Copy depth</span><b>7</b></div>
+        <div class="row"><span>Social proof</span><b>8</b></div>
+        <div class="row"><span>CTA strategy</span><b>8</b></div>
+        <div class="row"><span>Page speed</span><b>7</b></div>
+      </div>
+      <div class="tags"><span class="tag">family-owned</span><span class="tag">BBB</span><span class="tag">WordPress</span><span class="tag">broad service menu</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>Premier Pool Service (Oxford)</h3>
+        <span class="total">64 / 80</span>
+      </div>
+      <div class="url"><a href="https://premierpoolservice.com/pool-service/mississippi/oxford/" target="_blank" rel="noopener">premierpoolservice.com</a></div>
+      <div class="swatch-row swatches">
+        <div class="swatch" style="background:#0a2540" data-hex="#0A2540"></div>
+        <div class="swatch" style="background:#2e8bd6" data-hex="#2E8BD6"></div>
+        <div class="swatch" style="background:#ffffff" data-hex="#FFFFFF"></div>
+      </div>
+      <p><b>Strengths:</b> Owner TJ Hemphill named and pictured. Lifestyle hero copy ("Dive into the crystal-clear waters of your backyard pool without a care in the world"). Persistent "Receive Free Quote" CTA. Water-quality reports and post-visit communication called out as part of the offer.</p>
+      <p><b>Weaknesses:</b> Testimonials section currently empty ("Coming Soon"). National-with-local-touch framing is a hedge that softens the local pitch.</p>
+      <div class="score-grid">
+        <div class="row"><span>Search visibility</span><b>8</b></div>
+        <div class="row"><span>Review quality</span><b>5</b></div>
+        <div class="row"><span>Visual design</span><b>9</b></div>
+        <div class="row"><span>Mobile UX</span><b>9</b></div>
+        <div class="row"><span>Copy depth</span><b>8</b></div>
+        <div class="row"><span>Social proof</span><b>8</b></div>
+        <div class="row"><span>CTA strategy</span><b>9</b></div>
+        <div class="row"><span>Page speed</span><b>8</b></div>
+      </div>
+      <div class="tags"><span class="tag">owner-led</span><span class="tag">lifestyle hero</span><span class="tag">franchise polish</span><span class="tag">SMS opt-in</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>4Seasons Pool Service</h3>
+        <span class="total">63 / 80</span>
+      </div>
+      <div class="url"><a href="https://fourseasonspool.com/home-pool-service" target="_blank" rel="noopener">fourseasonspool.com</a></div>
+      <div class="swatch-row swatches">
+        <div class="swatch" style="background:#0e3a6b" data-hex="#0E3A6B"></div>
+        <div class="swatch" style="background:#19a8d6" data-hex="#19A8D6"></div>
+        <div class="swatch" style="background:#f5f9fc" data-hex="#F5F9FC"></div>
+      </div>
+      <p><b>Why it matters:</b> The cleanest sticky-nav pattern in the field. Phone number lives in the header at every viewport. This is the single highest-ROI pattern for any pool-service site, and it is the pattern the rebuild copies.</p>
+      <div class="score-grid">
+        <div class="row"><span>Search visibility</span><b>8</b></div>
+        <div class="row"><span>Review quality</span><b>7</b></div>
+        <div class="row"><span>Visual design</span><b>8</b></div>
+        <div class="row"><span>Mobile UX</span><b>9</b></div>
+        <div class="row"><span>Copy depth</span><b>7</b></div>
+        <div class="row"><span>Social proof</span><b>7</b></div>
+        <div class="row"><span>CTA strategy</span><b>9</b></div>
+        <div class="row"><span>Page speed</span><b>8</b></div>
+      </div>
+      <div class="tags"><span class="tag">sticky tap-to-call</span><span class="tag">seasonal framing</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>AquaTech Pool Services</h3>
+        <span class="total">63 / 80</span>
+      </div>
+      <div class="url"><a href="https://aquatechpoolservices.com" target="_blank" rel="noopener">aquatechpoolservices.com</a></div>
+      <div class="swatch-row swatches">
+        <div class="swatch" style="background:#0f4c81" data-hex="#0F4C81"></div>
+        <div class="swatch" style="background:#34c4d6" data-hex="#34C4D6"></div>
+        <div class="swatch" style="background:#f7fbfd" data-hex="#F7FBFD"></div>
+      </div>
+      <p><b>Why it matters:</b> The reference for typography and content density. Detailed service explanations without becoming a wall of text. Useful as the rebuild's spacing benchmark.</p>
+      <div class="score-grid">
+        <div class="row"><span>Search visibility</span><b>7</b></div>
+        <div class="row"><span>Review quality</span><b>7</b></div>
+        <div class="row"><span>Visual design</span><b>9</b></div>
+        <div class="row"><span>Mobile UX</span><b>9</b></div>
+        <div class="row"><span>Copy depth</span><b>8</b></div>
+        <div class="row"><span>Social proof</span><b>7</b></div>
+        <div class="row"><span>CTA strategy</span><b>8</b></div>
+        <div class="row"><span>Page speed</span><b>8</b></div>
+      </div>
+      <div class="tags"><span class="tag">educational copy</span><span class="tag">consistent branding</span></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>Payan Pool Service</h3>
+        <span class="total">64 / 80</span>
+      </div>
+      <div class="url"><a href="https://payanpools.com" target="_blank" rel="noopener">payanpools.com</a></div>
+      <div class="swatch-row swatches">
+        <div class="swatch" style="background:#0a1a3a" data-hex="#0A1A3A"></div>
+        <div class="swatch" style="background:#c9d6e6" data-hex="#C9D6E6"></div>
+        <div class="swatch" style="background:#ffffff" data-hex="#FFFFFF"></div>
+      </div>
+      <p><b>Why it matters:</b> Color discipline. A two-color palette (deep navy + soft gray) reads more "pool" than five competing blues. This is the proof that the rebuild does not need a neon accent to feel water-y.</p>
+      <div class="score-grid">
+        <div class="row"><span>Search visibility</span><b>7</b></div>
+        <div class="row"><span>Review quality</span><b>7</b></div>
+        <div class="row"><span>Visual design</span><b>9</b></div>
+        <div class="row"><span>Mobile UX</span><b>9</b></div>
+        <div class="row"><span>Copy depth</span><b>8</b></div>
+        <div class="row"><span>Social proof</span><b>7</b></div>
+        <div class="row"><span>CTA strategy</span><b>8</b></div>
+        <div class="row"><span>Page speed</span><b>9</b></div>
+      </div>
+      <div class="tags"><span class="tag">restrained palette</span><span class="tag">scan-friendly layout</span></div>
+    </article>
+  </section>
+
+  <section class="section">
+    <span class="num">03</span>
+    <span class="eyebrow">Side by side</span>
+    <h2>Eight criteria, six sites, one row to beat.</h2>
+    <table class="compare">
+      <thead>
+        <tr><th>Site</th><th class="num">Search</th><th class="num">Reviews</th><th class="num">Visual</th><th class="num">Mobile</th><th class="num">Copy</th><th class="num">Proof</th><th class="num">CTA</th><th class="num">Speed</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        <tr class="leader"><td>Premier Pool</td><td class="num">8</td><td class="num">5</td><td class="num">9</td><td class="num">9</td><td class="num">8</td><td class="num">8</td><td class="num">9</td><td class="num">8</td><td class="num"><b>64</b></td></tr>
+        <tr class="leader"><td>Payan Pool</td><td class="num">7</td><td class="num">7</td><td class="num">9</td><td class="num">9</td><td class="num">8</td><td class="num">7</td><td class="num">8</td><td class="num">9</td><td class="num"><b>64</b></td></tr>
+        <tr><td>4Seasons Pool</td><td class="num">8</td><td class="num">7</td><td class="num">8</td><td class="num">9</td><td class="num">7</td><td class="num">7</td><td class="num">9</td><td class="num">8</td><td class="num"><b>63</b></td></tr>
+        <tr><td>AquaTech Pool</td><td class="num">7</td><td class="num">7</td><td class="num">9</td><td class="num">9</td><td class="num">8</td><td class="num">7</td><td class="num">8</td><td class="num">8</td><td class="num"><b>63</b></td></tr>
+        <tr><td>Pristine Pool (Oxford)</td><td class="num">9</td><td class="num">8</td><td class="num">7</td><td class="num">8</td><td class="num">7</td><td class="num">8</td><td class="num">8</td><td class="num">7</td><td class="num"><b>62</b></td></tr>
+        <tr class="client"><td>Performance Pool (today)</td><td class="num">5</td><td class="num">1</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">1</td><td class="num">3</td><td class="num">7</td><td class="num"><b>27</b></td></tr>
+      </tbody>
+    </table>
+    <p class="kicker">Goal for the rebuild: 65+ total, with no single score below 7.</p>
+  </section>
+
+  <section class="section">
+    <span class="num">04</span>
+    <span class="eyebrow">SEO landscape</span>
+    <h2>Where the open lanes are.</h2>
+    <p>The competitive ring is fought on a small set of head terms. The opportunity is in the long tail.</p>
+    <div class="flow">
+      <div class="step"><b>Head terms (contested):</b> "pool cleaning Oxford MS", "pool service Oxford Mississippi". Dominated by Pristine, Premier, and Angi/Yelp aggregators.</div>
+      <div class="step"><b>Mid terms (winnable):</b> "weekly pool maintenance Lafayette County", "pool opening closing Oxford MS", "pool sand filter replacement north Mississippi".</div>
+      <div class="step"><b>Long tail (open):</b> "pool service Yalobusha county", "pool tarp installation Panola county", "pool plumbing repair Pontotoc". County-specific phrases are not currently defended.</div>
+    </div>
+    <p>The rebuild plan: one strong home page hero plus a service-area anchor that names every county and town. That alone closes most of the long-tail gap without separate landing pages.</p>
+  </section>
+
+  <section class="section">
+    <span class="num">05</span>
+    <span class="eyebrow">Patterns of the top 10%</span>
+    <h2>Eight things every winner does.</h2>
+    <ol class="patterns">
+      <li><b>Sticky nav with tap-to-call.</b> Phone number stays in the header at every viewport. Mobile users convert on the first scroll.</li>
+      <li><b>Hero photography of clear, calm water.</b> No stock. One real pool, well-lit. Performance Pool already owns this asset.</li>
+      <li><b>Service plans, not service menus.</b> Weekly / Bi-weekly / Seasonal framed as recurring plans, not as a checklist. This is what turns a $120 visit into a $1,440 year.</li>
+      <li><b>Named owner, real photo, real story.</b> Premier wins on "TJ Hemphill". Pristine wins on "family-owned". Performance Pool currently has neither.</li>
+      <li><b>Geo proof above the fold.</b> County names, town names, route radius. North Mississippi customers do not trust a generic "we serve the area" line.</li>
+      <li><b>Trust badges within the first scroll.</b> Licensed/insured, BBB, years in business, route count. One row of icons or one tight sentence.</li>
+      <li><b>Both a form and a phone path, always.</b> Top sites never make the visitor pick. Both are persistent.</li>
+      <li><b>A real photo gallery.</b> Performance Pool already has three excellent in-house shots (pool, plumbing rig, winter tarp). They need to be presented at full size with captions.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <span class="num">06</span>
+    <span class="eyebrow">Recommended direction</span>
+    <h2>The design system, decided.</h2>
+
+    <article class="card">
+      <h3>Color</h3>
+      <div class="swatches">
+        <div class="swatch" style="background:#2e6ce6" data-hex="#2E6CE6"></div>
+        <div class="swatch" style="background:#0b1d54" data-hex="#0B1D54"></div>
+        <div class="swatch" style="background:#9cddf5" data-hex="#9CDDF5"></div>
+        <div class="swatch" style="background:#f5f9fc" data-hex="#F5F9FC"></div>
+        <div class="swatch" style="background:#ffffff" data-hex="#FFFFFF"></div>
+      </div>
+      <p style="margin-top:18px">Keep the royal blue from the wordmark as the primary. Anchor body text in deep navy. Use soft aqua only for the water motif. Soft sky-paper background, not a gradient.</p>
+    </article>
+
+    <article class="card">
+      <h3>Typography</h3>
+      <p>Heading face that echoes the heavy-condensed energy of the existing wordmark: <b>Bebas Neue</b> for hero, <b>Inter</b> for body. Both free, both fast, both render crisply at small sizes.</p>
+    </article>
+
+    <article class="card">
+      <h3>Layout</h3>
+      <p>Sticky nav with persistent phone. Full-bleed hero of the kidney pool. Three-card service ladder (Cleaning + Treatment, Maintenance, Specialty). County strip with the four county names as chips. Founder block with portrait placeholder. Maintenance-plan strip with starting-from prices. Quote form + phone path repeated at the foot.</p>
+    </article>
+
+    <article class="card">
+      <h3>Animation</h3>
+      <p>Scroll-driven water-line reveal on the hero. Soft fade-up on cards. Subtle parallax on the photo strips. No bouncing icons. No carousels. No splash SVGs.</p>
+    </article>
+
+    <article class="card">
+      <h3>What to avoid</h3>
+      <ul class="clean">
+        <li>Stock pool clip art and generic blue gradients.</li>
+        <li>Hot-linked Wix CDN images. They will break.</li>
+        <li>"Coming Soon" testimonial placeholders. Either ship real reviews or hide the section.</li>
+        <li>Em-dashes in body copy. They are the most reliable tell of AI-written prose.</li>
+        <li>Em-pty hero pages with one CTA. The rebuild needs a real first scroll.</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <div>Confidential | Prepared for Performance Pool | June 2026</div>
+    <div class="credit">Created by <a href="https://www.chatbotboy.ai/" target="_blank" rel="noopener">Chatbot Boy AI</a></div>
+  </footer>
+</div>
+</body>
+</html>

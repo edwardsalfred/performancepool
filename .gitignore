@@ -1,0 +1,21 @@
+# Source video (33 MB) — frames are pre-extracted to site/assets/hero-frames/
+finalpooltransitionvideo.mp4
+
+# Playwright MCP test artifacts
+.playwright-mcp/
+
+# OS junk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local screenshots / scratch
+*.png.tmp
+scratch/
