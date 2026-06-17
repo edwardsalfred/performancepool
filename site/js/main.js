@@ -132,21 +132,35 @@
 
   // -------- Hero scroll-driven transformation video --------
   // Loads frame sequence and drives canvas playback by scroll position.
-  // Desktop only (skips on viewport ≤720 or reduced-motion to save the 20MB).
+  // Desktop uses 113-frame 1600px set (~20 MB); mobile uses 97-frame 800px
+  // set (~4.5 MB). Reduced-motion users see the clean "after" frame, no anim.
   const hero = document.querySelector('.hero[data-frame-base]');
   const heroCanvas = hero ? hero.querySelector('.hero-canvas') : null;
   const heroStateText = hero ? hero.querySelector('.state-text') : null;
+  const heroPhotoImg = hero ? hero.querySelector('.hero-photo img') : null;
+
+  function isMobile(){ return window.innerWidth <= 720; }
 
   function shouldRunHeroAnim(){
-    return hero && heroCanvas
-      && window.innerWidth > 720
-      && !reduceMotion
-      && 'requestAnimationFrame' in window;
+    return hero && heroCanvas && !reduceMotion && 'requestAnimationFrame' in window;
+  }
+
+  if (hero && reduceMotion){
+    // Reduced motion: skip animation, show clean "after" frame as static hero
+    hero.classList.add('reduced-motion-fallback');
+    if (heroPhotoImg){
+      heroPhotoImg.src = isMobile()
+        ? '/assets/hero-frames-mobile/frame_097.jpg'
+        : '/assets/hero-frames/frame_113.jpg';
+    }
   }
 
   if (shouldRunHeroAnim()){
-    const base = hero.dataset.frameBase;
-    const count = parseInt(hero.dataset.frameCount, 10);
+    const useMobile = isMobile();
+    const base = useMobile ? hero.dataset.frameBaseMobile : hero.dataset.frameBase;
+    const count = useMobile
+      ? parseInt(hero.dataset.frameCountMobile, 10)
+      : parseInt(hero.dataset.frameCount, 10);
     const ctx = heroCanvas.getContext('2d', { alpha: false });
 
     // Build frame URLs (frame_001.jpg through frame_113.jpg)
@@ -275,9 +289,6 @@
     });
 
     preloadAll();
-  } else if (hero) {
-    // Mobile / reduced motion: just keep the static image, no canvas swap
-    hero.classList.add('mobile-fallback');
   }
 
   // -------- Footer year --------

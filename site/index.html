@@ -77,11 +77,15 @@
 <main>
 
 <!-- HERO (scroll-driven transformation video) -->
-<section class="hero" id="hero" data-frame-base="/assets/hero-frames/" data-frame-count="113" data-frame-pattern="frame_%03d.jpg">
+<section class="hero" id="hero"
+  data-frame-base="/assets/hero-frames/"
+  data-frame-count="113"
+  data-frame-base-mobile="/assets/hero-frames-mobile/"
+  data-frame-count-mobile="97">
   <div class="hero-pin">
     <canvas class="hero-canvas" aria-hidden="true"></canvas>
     <picture class="hero-photo" id="heroFallback">
-      <source media="(max-width: 720px)" srcset="/assets/hero-frames/frame_113.jpg">
+      <source media="(max-width: 720px)" srcset="/assets/hero-frames-mobile/frame_001.jpg">
       <img src="/assets/hero-frames/frame_001.jpg" alt="">
     </picture>
     <div class="hero-wash"></div>

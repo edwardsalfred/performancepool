@@ -331,16 +331,20 @@ button{font-family:inherit}
 
   body.nav-open{overflow:hidden}
 
-  /* Hero (mobile: revert to single-viewport, drop scroll animation) */
-  .hero{height:auto;min-height:100vh}
-  .hero-pin{position:relative;top:auto;height:auto;min-height:100vh;padding-top:calc(var(--nav-h) + 28px);padding-bottom:60px}
-  .hero-canvas{display:none}
+  /* Hero (mobile: lighter frame set, shorter scroll distance) */
+  .hero{height:200vh}
+  .hero-pin{padding-top:calc(var(--nav-h) + 28px);padding-bottom:60px}
   .hero h1{font-size:clamp(48px,12vw,72px)}
   .hero .sub{font-size:1rem}
   .hero-ctas{flex-direction:column;align-items:stretch;width:100%}
   .hero-ctas .btn{width:100%}
   .hero-scroll-hint{display:none}
-  .hero-state-badge{display:none}
+  .hero-state-badge{top:calc(var(--nav-h) + 12px);right:18px;font-size:.62rem;padding:5px 10px;letter-spacing:.14em}
+  .hero.reduced-motion-fallback .hero-canvas{display:none}
+  .hero.reduced-motion-fallback{height:auto;min-height:100vh}
+  .hero.reduced-motion-fallback .hero-pin{position:relative;top:auto;height:auto;min-height:100vh}
+  .hero.reduced-motion-fallback .hero-scroll-hint,
+  .hero.reduced-motion-fallback .hero-state-badge{display:none}
 
   /* Trust */
   .trust{margin-top:-30px;border-radius:20px 20px 0 0;padding:28px 22px}
